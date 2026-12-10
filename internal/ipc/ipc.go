@@ -1,4 +1,4 @@
-// Package ipc lets the CLI control a running Birdwatcher over a per-user
+// Package ipc lets the CLI control a running NetbirdWatcher over a per-user
 // local socket (AF_UNIX on all OSes, including Windows 10+). The socket also
 // acts as the single-instance lock.
 package ipc
@@ -16,20 +16,20 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/gmezo-ux/birdwatcher/internal/app"
-	"github.com/gmezo-ux/birdwatcher/internal/config"
+	"github.com/gmezo-ux/netbirdwatcher/internal/app"
+	"github.com/gmezo-ux/netbirdwatcher/internal/config"
 )
 
 // SocketPath returns the control socket location (short enough for sun_path limits).
 func SocketPath() (string, error) {
 	if d := os.Getenv("XDG_RUNTIME_DIR"); d != "" {
-		return filepath.Join(d, "birdwatcher.sock"), nil
+		return filepath.Join(d, "netbirdwatcher.sock"), nil
 	}
 	base, err := os.UserCacheDir()
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(base, "birdwatcher")
+	dir := filepath.Join(base, "netbirdwatcher")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err
 	}
@@ -37,7 +37,7 @@ func SocketPath() (string, error) {
 }
 
 // ErrAlreadyRunning is returned by Listen when another instance owns the socket.
-var ErrAlreadyRunning = errors.New("birdwatcher is already running")
+var ErrAlreadyRunning = errors.New("netbirdwatcher is already running")
 
 // Serve starts the control server. Call the returned func to stop it.
 func Serve(e *app.Engine, quit func()) (stop func(), err error) {
@@ -132,7 +132,7 @@ func Dial() (*Client, error) {
 	}
 	c, err := net.DialTimeout("unix", path, time.Second)
 	if err != nil {
-		return nil, errors.New("birdwatcher is not running")
+		return nil, errors.New("netbirdwatcher is not running")
 	}
 	c.Close()
 	return &Client{http: &http.Client{
@@ -143,7 +143,7 @@ func Dial() (*Client, error) {
 }
 
 func (c *Client) do(method, path string, q url.Values, out any) error {
-	u := "http://birdwatcher" + path
+	u := "http://netbirdwatcher" + path
 	if len(q) > 0 {
 		u += "?" + q.Encode()
 	}
@@ -159,7 +159,7 @@ func (c *Client) do(method, path string, q url.Values, out any) error {
 		if json.Unmarshal(b, &e) == nil && e.Error != "" {
 			return errors.New(e.Error)
 		}
-		return fmt.Errorf("birdwatcher: %s", resp.Status)
+		return fmt.Errorf("netbirdwatcher: %s", resp.Status)
 	}
 	if out != nil {
 		return json.Unmarshal(b, out)

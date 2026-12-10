@@ -13,7 +13,7 @@ import (
 var IconPath string
 
 // AppName is shown as the notification source where supported.
-const AppName = "Birdwatcher"
+const AppName = "NetbirdWatcher"
 
 // Banner shows a non-blocking notification. sound plays an attention sound.
 func Banner(title, body string, sound bool) error { return banner(title, body, sound) }

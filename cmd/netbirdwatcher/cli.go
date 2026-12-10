@@ -11,36 +11,36 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gmezo-ux/birdwatcher/internal/app"
-	"github.com/gmezo-ux/birdwatcher/internal/autostart"
-	"github.com/gmezo-ux/birdwatcher/internal/config"
-	"github.com/gmezo-ux/birdwatcher/internal/ipc"
-	"github.com/gmezo-ux/birdwatcher/internal/notify"
+	"github.com/gmezo-ux/netbirdwatcher/internal/app"
+	"github.com/gmezo-ux/netbirdwatcher/internal/autostart"
+	"github.com/gmezo-ux/netbirdwatcher/internal/config"
+	"github.com/gmezo-ux/netbirdwatcher/internal/ipc"
+	"github.com/gmezo-ux/netbirdwatcher/internal/notify"
 )
 
-const usage = `Birdwatcher — reminders before your NetBird VPN session expires.
+const usage = `NetbirdWatcher — reminders before your NetBird VPN session expires.
 
 Usage:
-  birdwatcher                         start the tray app
-  birdwatcher run [--headless]        start in the foreground (--headless: no tray icon)
-  birdwatcher status [--json]         show session status
-  birdwatcher extend                  extend the session (opens SSO sign-in in your browser)
-  birdwatcher reconnect               run 'netbird up' (sign in again after expiry)
-  birdwatcher snooze [DURATION]       remind again after DURATION (default: config snooze)
-  birdwatcher reset [--at TIME|--ago DURATION]
+  netbirdwatcher                         start the tray app
+  netbirdwatcher run [--headless]        start in the foreground (--headless: no tray icon)
+  netbirdwatcher status [--json]         show session status
+  netbirdwatcher extend                  extend the session (opens SSO sign-in in your browser)
+  netbirdwatcher reconnect               run 'netbird up' (sign in again after expiry)
+  netbirdwatcher snooze [DURATION]       remind again after DURATION (default: config snooze)
+  netbirdwatcher reset [--at TIME|--ago DURATION]
                                       restart the estimated session timer (when NetBird
                                       does not report the deadline)
-  birdwatcher test [banner|sound|alert]
+  netbirdwatcher test [banner|sound|alert]
                                       show a sample reminder
-  birdwatcher reminders               list reminders
-  birdwatcher reminders add DURATION [banner|sound|alert]
-  birdwatcher reminders rm DURATION
-  birdwatcher config path|show|edit
-  birdwatcher config get KEY
-  birdwatcher config set KEY VALUE    e.g. config set session_length 36h
-  birdwatcher autostart on|off|status
-  birdwatcher quit                    stop the running instance
-  birdwatcher version
+  netbirdwatcher reminders               list reminders
+  netbirdwatcher reminders add DURATION [banner|sound|alert]
+  netbirdwatcher reminders rm DURATION
+  netbirdwatcher config path|show|edit
+  netbirdwatcher config get KEY
+  netbirdwatcher config set KEY VALUE    e.g. config set session_length 36h
+  netbirdwatcher autostart on|off|status
+  netbirdwatcher quit                    stop the running instance
+  netbirdwatcher version
 
 Durations: 30s, 5m, 1h30m, 36h, 7d.
 Config keys: session_length, snooze, allow_extend (auto|on|off), notify_on_start,
@@ -55,7 +55,7 @@ func runCLI(args []string) int {
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 	case "version", "--version", "-v":
-		fmt.Println("birdwatcher", version)
+		fmt.Println("netbirdwatcher", version)
 	case "run":
 		return runApp(len(rest) > 0 && rest[0] == "--headless")
 	case "status":
@@ -95,7 +95,7 @@ func runCLI(args []string) int {
 		return 2
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "birdwatcher:", err)
+		fmt.Fprintln(os.Stderr, "netbirdwatcher:", err)
 		return 1
 	}
 	return 0
@@ -109,7 +109,7 @@ func loadCfg() config.Config {
 func requireInstance(fn func(*ipc.Client) error) error {
 	c, err := ipc.Dial()
 	if err != nil {
-		return errors.New("birdwatcher is not running (start it with 'birdwatcher' or 'birdwatcher run --headless')")
+		return errors.New("netbirdwatcher is not running (start it with 'netbirdwatcher' or 'netbirdwatcher run --headless')")
 	}
 	return fn(c)
 }
@@ -148,7 +148,7 @@ func cmdStatus(asJSON bool) error {
 		enc.SetIndent("", "  ")
 		return enc.Encode(struct {
 			app.Snapshot
-			Running bool `json:"birdwatcher_running"`
+			Running bool `json:"netbirdwatcher_running"`
 		}{s, running})
 	}
 	if !s.DaemonReachable {
@@ -181,7 +181,7 @@ func cmdStatus(asJSON bool) error {
 	if s.ConfigError != "" {
 		fmt.Println("Config:      ERROR", s.ConfigError)
 	}
-	fmt.Printf("Birdwatcher: %s\n", map[bool]string{true: "running", false: "not running"}[running])
+	fmt.Printf("NetbirdWatcher: %s\n", map[bool]string{true: "running", false: "not running"}[running])
 	return nil
 }
 
@@ -375,7 +375,7 @@ func lookup(m map[string]any, key string) (any, bool) {
 // all normal validation (durations etc.) applies.
 func setKey(c *config.Config, key, value string) error {
 	if key == "reminders" {
-		return errors.New("use 'birdwatcher reminders add/rm'")
+		return errors.New("use 'netbirdwatcher reminders add/rm'")
 	}
 	m, err := configMap(*c)
 	if err != nil {

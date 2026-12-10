@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate every Birdwatcher icon from one vector definition.
+"""Generate every NetbirdWatcher icon from one vector definition.
 
 Outputs:
   assets/logo.svg, assets/logo-appicon.svg          (source art)
   internal/icons/*.png                              (embedded tray icons)
-  assets/appicon-1024.png, assets/Birdwatcher.icns  (macOS app icon; icns only on macOS)
-  assets/birdwatcher.ico                            (Windows exe icon)
+  assets/appicon-1024.png, assets/NetbirdWatcher.icns  (macOS app icon; icns only on macOS)
+  assets/netbirdwatcher.ico                            (Windows exe icon)
 
 Requires rsvg-convert (librsvg). Run from the repo root: python3 scripts/gen-icons.py
 """
@@ -166,15 +166,15 @@ def main():
             p = os.path.join(td, f"ico-{s}.png")
             render(appicon_svg(), p, s)
             ico_parts.append((s, p))
-        write_ico(ico_parts, os.path.join(ASSETS, "birdwatcher.ico"))
+        write_ico(ico_parts, os.path.join(ASSETS, "netbirdwatcher.ico"))
 
         if shutil.which("iconutil"):
-            iconset = os.path.join(td, "Birdwatcher.iconset")
+            iconset = os.path.join(td, "NetbirdWatcher.iconset")
             os.makedirs(iconset)
             for s in (16, 32, 128, 256, 512):
                 render(appicon_svg(), os.path.join(iconset, f"icon_{s}x{s}.png"), s)
                 render(appicon_svg(), os.path.join(iconset, f"icon_{s}x{s}@2x.png"), s * 2)
-            subprocess.run(["iconutil", "-c", "icns", iconset, "-o", os.path.join(ASSETS, "Birdwatcher.icns")], check=True)
+            subprocess.run(["iconutil", "-c", "icns", iconset, "-o", os.path.join(ASSETS, "NetbirdWatcher.icns")], check=True)
     print("icons generated")
 
 

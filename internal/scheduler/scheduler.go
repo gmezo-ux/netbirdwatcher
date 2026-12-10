@@ -1,4 +1,4 @@
-// Package scheduler holds Birdwatcher's pure, clock-injected reminder logic.
+// Package scheduler holds NetbirdWatcher's pure, clock-injected reminder logic.
 //
 // It knows nothing about NetBird, notifications or the OS: callers feed it
 // observations (status + deadline) and the current time, and it returns the

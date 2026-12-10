@@ -1,4 +1,4 @@
-// Birdwatcher: tray reminders before your NetBird VPN session expires.
+// NetbirdWatcher: tray reminders before your NetBird VPN session expires.
 package main
 
 import (
@@ -13,13 +13,13 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/gmezo-ux/birdwatcher/internal/app"
-	"github.com/gmezo-ux/birdwatcher/internal/autostart"
-	"github.com/gmezo-ux/birdwatcher/internal/config"
-	"github.com/gmezo-ux/birdwatcher/internal/icons"
-	"github.com/gmezo-ux/birdwatcher/internal/ipc"
-	"github.com/gmezo-ux/birdwatcher/internal/notify"
-	"github.com/gmezo-ux/birdwatcher/internal/tray"
+	"github.com/gmezo-ux/netbirdwatcher/internal/app"
+	"github.com/gmezo-ux/netbirdwatcher/internal/autostart"
+	"github.com/gmezo-ux/netbirdwatcher/internal/config"
+	"github.com/gmezo-ux/netbirdwatcher/internal/icons"
+	"github.com/gmezo-ux/netbirdwatcher/internal/ipc"
+	"github.com/gmezo-ux/netbirdwatcher/internal/notify"
+	"github.com/gmezo-ux/netbirdwatcher/internal/tray"
 )
 
 // version is set at build time: -ldflags "-X main.version=1.2.3"
@@ -51,7 +51,7 @@ func runApp(headless bool) int {
 	// Long-running and mostly idle: trade a little CPU for a smaller heap.
 	debug.SetGCPercent(25)
 	logPath := setupLogging()
-	log.Printf("birdwatcher %s starting (headless=%v)", version, headless)
+	log.Printf("netbirdwatcher %s starting (headless=%v)", version, headless)
 
 	cfgPath, _ := config.Path()
 	_, statErr := os.Stat(cfgPath)
@@ -64,7 +64,7 @@ func runApp(headless bool) int {
 	e, err := app.New(version)
 	if err != nil {
 		log.Printf("fatal: %v", err)
-		fmt.Fprintln(os.Stderr, "birdwatcher:", err)
+		fmt.Fprintln(os.Stderr, "netbirdwatcher:", err)
 		return 1
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -79,9 +79,9 @@ func runApp(headless bool) int {
 	if err == ipc.ErrAlreadyRunning {
 		log.Printf("another instance is running; exiting")
 		if !headless {
-			notify.Banner("Birdwatcher is already running", "Look for the bird in your menu bar / system tray.", false)
+			notify.Banner("NetbirdWatcher is already running", "Look for the bird in your menu bar / system tray.", false)
 		} else {
-			fmt.Fprintln(os.Stderr, "birdwatcher is already running")
+			fmt.Fprintln(os.Stderr, "netbirdwatcher is already running")
 		}
 		return 0
 	}
@@ -95,7 +95,7 @@ func runApp(headless bool) int {
 		if err := autostart.Enable(); err != nil {
 			log.Printf("enabling launch at login: %v", err)
 		}
-		notify.Banner("Birdwatcher is watching", "You'll be reminded before your NetBird session expires. Click the bird icon to change settings.", false)
+		notify.Banner("NetbirdWatcher is watching", "You'll be reminded before your NetBird session expires. Click the bird icon to change settings.", false)
 	}
 
 	sig := make(chan os.Signal, 1)
@@ -138,9 +138,9 @@ func setupLogging() string {
 	if err != nil {
 		return ""
 	}
-	dir := filepath.Join(base, "birdwatcher")
+	dir := filepath.Join(base, "netbirdwatcher")
 	os.MkdirAll(dir, 0o700)
-	path := filepath.Join(dir, "birdwatcher.log")
+	path := filepath.Join(dir, "netbirdwatcher.log")
 	if fi, err := os.Stat(path); err == nil && fi.Size() > 1<<20 {
 		os.Rename(path, path+".1")
 	}
@@ -158,7 +158,7 @@ func writeIcon() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	p := filepath.Join(base, "birdwatcher", "birdwatcher.png")
+	p := filepath.Join(base, "netbirdwatcher", "netbirdwatcher.png")
 	os.MkdirAll(filepath.Dir(p), 0o700)
 	return p, os.WriteFile(p, icons.PNG(), 0o644)
 }

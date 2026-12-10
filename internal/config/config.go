@@ -1,4 +1,4 @@
-// Package config loads, validates and saves Birdwatcher's user configuration.
+// Package config loads, validates and saves NetbirdWatcher's user configuration.
 package config
 
 import (
@@ -231,14 +231,14 @@ func (c *Config) HasReminder(before time.Duration) bool {
 
 // Dir returns the per-user configuration directory, creating it if needed.
 func Dir() (string, error) {
-	if d := os.Getenv("BIRDWATCHER_CONFIG_DIR"); d != "" {
+	if d := os.Getenv("NETBIRDWATCHER_CONFIG_DIR"); d != "" {
 		return d, os.MkdirAll(d, 0o700)
 	}
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	d := filepath.Join(base, "birdwatcher")
+	d := filepath.Join(base, "netbirdwatcher")
 	return d, os.MkdirAll(d, 0o700)
 }
 

@@ -11,23 +11,23 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gmezo-ux/birdwatcher/internal/scheduler"
+	"github.com/gmezo-ux/netbirdwatcher/internal/scheduler"
 )
 
 func hookEnv(ev scheduler.Event) []string {
 	env := []string{
-		"BW_EVENT=" + string(ev.Kind),
-		fmt.Sprintf("BW_REMAINING_SEC=%d", int64(ev.Remaining/time.Second)),
-		"BW_SOURCE=" + string(ev.Source),
+		"NBW_EVENT=" + string(ev.Kind),
+		fmt.Sprintf("NBW_REMAINING_SEC=%d", int64(ev.Remaining/time.Second)),
+		"NBW_SOURCE=" + string(ev.Source),
 	}
 	if !ev.ExpiresAt.IsZero() {
-		env = append(env, "BW_EXPIRES_AT="+ev.ExpiresAt.UTC().Format(time.RFC3339))
+		env = append(env, "NBW_EXPIRES_AT="+ev.ExpiresAt.UTC().Format(time.RFC3339))
 	}
 	if ev.Threshold > 0 {
-		env = append(env, fmt.Sprintf("BW_THRESHOLD_SEC=%d", int64(ev.Threshold/time.Second)))
+		env = append(env, fmt.Sprintf("NBW_THRESHOLD_SEC=%d", int64(ev.Threshold/time.Second)))
 	}
 	if ev.Extended {
-		env = append(env, "BW_EXTENDED=1")
+		env = append(env, "NBW_EXTENDED=1")
 	}
 	return env
 }

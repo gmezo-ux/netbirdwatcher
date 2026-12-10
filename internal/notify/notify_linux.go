@@ -82,7 +82,7 @@ func alert(title, body string, buttons []string) (int, error) {
 		return 0, nil
 	}
 	// No dialog tool: a critical notification stays on screen on most desktops.
-	return -1, notifySend(title, body+"\n(Use the Birdwatcher tray menu to act.)", "critical")
+	return -1, notifySend(title, body+"\n(Use the NetbirdWatcher tray menu to act.)", "critical")
 }
 
 func prompt(title, message, def string) (string, bool, error) {
@@ -95,7 +95,7 @@ func prompt(title, message, def string) (string, bool, error) {
 	case has("kdialog"):
 		out, code, err = run(time.Hour, "kdialog", "--title", title, "--inputbox", message, def)
 	default:
-		return "", false, errors.New("no dialog tool found (install zenity or kdialog), or use the birdwatcher CLI")
+		return "", false, errors.New("no dialog tool found (install zenity or kdialog), or use the netbirdwatcher CLI")
 	}
 	if err != nil {
 		return "", false, err

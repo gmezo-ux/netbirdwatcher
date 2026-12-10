@@ -1,4 +1,4 @@
-// Package tray renders Birdwatcher's tray/menu-bar icon and menu.
+// Package tray renders NetbirdWatcher's tray/menu-bar icon and menu.
 package tray
 
 import (
@@ -12,11 +12,11 @@ import (
 
 	"fyne.io/systray"
 
-	"github.com/gmezo-ux/birdwatcher/internal/app"
-	"github.com/gmezo-ux/birdwatcher/internal/autostart"
-	"github.com/gmezo-ux/birdwatcher/internal/config"
-	"github.com/gmezo-ux/birdwatcher/internal/icons"
-	"github.com/gmezo-ux/birdwatcher/internal/notify"
+	"github.com/gmezo-ux/netbirdwatcher/internal/app"
+	"github.com/gmezo-ux/netbirdwatcher/internal/autostart"
+	"github.com/gmezo-ux/netbirdwatcher/internal/config"
+	"github.com/gmezo-ux/netbirdwatcher/internal/icons"
+	"github.com/gmezo-ux/netbirdwatcher/internal/notify"
 )
 
 var (
@@ -76,7 +76,7 @@ func Run(e *app.Engine, logPath string, onReady func(quit func()), onExit func()
 
 func (t *Tray) build() {
 	systray.SetTitle("")
-	systray.SetTooltip("Birdwatcher")
+	systray.SetTooltip("NetbirdWatcher")
 	t.setIcon(icons.LevelInactive)
 
 	t.status = systray.AddMenuItem("NetBird: checking…", "")
@@ -112,9 +112,9 @@ func (t *Tray) build() {
 		}
 	})
 	t.reset.Hide()
-	t.setLogin = systray.AddMenuItem("Set sign-in time…", "Correct the estimate if you signed in before Birdwatcher started")
+	t.setLogin = systray.AddMenuItem("Set sign-in time…", "Correct the estimate if you signed in before NetbirdWatcher started")
 	on(t.setLogin, func() {
-		v, ok, err := notify.Prompt("Birdwatcher", "When did you sign in to NetBird? (HH:MM today, or e.g. 2h ago)", time.Now().Format("15:04"))
+		v, ok, err := notify.Prompt("NetbirdWatcher", "When did you sign in to NetBird? (HH:MM today, or e.g. 2h ago)", time.Now().Format("15:04"))
 		if err != nil {
 			t.errorBanner("Can't show input dialog", err)
 			return
@@ -142,9 +142,9 @@ func (t *Tray) build() {
 		on(test.AddSubMenuItem(s.label, ""), func() { t.e.TestReminder(s.style) })
 	}
 	systray.AddSeparator()
-	about := systray.AddMenuItem("Birdwatcher "+t.e.Version, "")
+	about := systray.AddMenuItem("NetbirdWatcher "+t.e.Version, "")
 	about.Disable()
-	on(systray.AddMenuItem("Quit Birdwatcher", ""), func() { t.quit() })
+	on(systray.AddMenuItem("Quit NetbirdWatcher", ""), func() { t.quit() })
 }
 
 func (t *Tray) buildReminders() {
@@ -162,7 +162,7 @@ func (t *Tray) buildReminders() {
 	}
 	t.remindersMenu.AddSeparator()
 	on(t.remindersMenu.AddSubMenuItem("Add custom reminder…", "e.g. 45m or 3h"), func() {
-		v, ok, err := notify.Prompt("Birdwatcher", "Remind me this long before the session ends (e.g. 45m, 3h):", "45m")
+		v, ok, err := notify.Prompt("NetbirdWatcher", "Remind me this long before the session ends (e.g. 45m, 3h):", "45m")
 		if err != nil {
 			t.errorBanner("Can't show input dialog", err)
 			return
@@ -226,7 +226,7 @@ func (t *Tray) buildSettings() {
 	t.lengthCustom = t.lengthMenu.AddSubMenuItemCheckbox("Custom…", "", false)
 	on(t.lengthCustom, func() {
 		cur := config.FormatDuration(t.e.Config().SessionLength.D())
-		v, ok, err := notify.Prompt("Birdwatcher", "NetBird session length (e.g. 36h, 7d, 1d12h):", cur)
+		v, ok, err := notify.Prompt("NetbirdWatcher", "NetBird session length (e.g. 36h, 7d, 1d12h):", cur)
 		if err != nil {
 			t.errorBanner("Can't show input dialog", err)
 			return
@@ -375,7 +375,7 @@ func (t *Tray) update(s app.Snapshot) {
 		t.status.SetTitle("NetBird: " + humanStatus(s.Status) + p)
 	}
 
-	tooltip := "Birdwatcher"
+	tooltip := "NetbirdWatcher"
 	title := ""
 	switch {
 	case s.ExpiresAt == nil:

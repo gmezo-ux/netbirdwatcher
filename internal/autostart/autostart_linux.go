@@ -14,7 +14,7 @@ func desktopPath() string {
 		home, _ := os.UserHomeDir()
 		dir = filepath.Join(home, ".config")
 	}
-	return filepath.Join(dir, "autostart", "birdwatcher.desktop")
+	return filepath.Join(dir, "autostart", "netbirdwatcher.desktop")
 }
 
 // AppImages run from a temporary mount; register the AppImage file itself.
@@ -31,8 +31,8 @@ func quote(s string) string {
 }
 
 func enable(exe string) error {
-	entry := "[Desktop Entry]\nType=Application\nName=Birdwatcher\nComment=NetBird session expiry reminders\n" +
-		"Exec=" + quote(target(exe)) + "\nIcon=birdwatcher\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
+	entry := "[Desktop Entry]\nType=Application\nName=NetbirdWatcher\nComment=NetBird session expiry reminders\n" +
+		"Exec=" + quote(target(exe)) + "\nIcon=netbirdwatcher\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
 	if err := os.MkdirAll(filepath.Dir(desktopPath()), 0o755); err != nil {
 		return err
 	}

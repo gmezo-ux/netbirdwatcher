@@ -6,7 +6,7 @@ import (
 
 const (
 	runKey    = `Software\Microsoft\Windows\CurrentVersion\Run`
-	valueName = "Birdwatcher"
+	valueName = "NetbirdWatcher"
 )
 
 func enable(exe string) error {

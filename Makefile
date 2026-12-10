@@ -3,7 +3,7 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 
 .PHONY: build test icons dmg linux windows release clean
 build:
-	go build -trimpath -ldflags "$(LDFLAGS)" -o dist/birdwatcher ./cmd/birdwatcher
+	go build -trimpath -ldflags "$(LDFLAGS)" -o dist/netbirdwatcher ./cmd/netbirdwatcher
 test:
 	go vet ./... && go test ./...
 icons:

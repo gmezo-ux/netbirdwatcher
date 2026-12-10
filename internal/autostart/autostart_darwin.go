@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-const label = "app.birdwatcher.agent"
+const label = "app.netbirdwatcher.agent"
 
 func plistPath() string {
 	home, _ := os.UserHomeDir()
@@ -20,7 +20,7 @@ func xmlEscape(s string) string {
 	return b.String()
 }
 
-// A LaunchAgent (rather than a login item) also restarts Birdwatcher if it ever
+// A LaunchAgent (rather than a login item) also restarts NetbirdWatcher if it ever
 // crashes; quitting from the menu exits 0, which KeepAlive leaves alone.
 func enable(exe string) error {
 	plist := `<?xml version="1.0" encoding="UTF-8"?>

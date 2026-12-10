@@ -1,8 +1,8 @@
 #!/bin/sh
-# Runs as root after the .pkg installs Birdwatcher.app.
-APP="/Applications/Birdwatcher.app"
+# Runs as root after the .pkg installs NetbirdWatcher.app.
+APP="/Applications/NetbirdWatcher.app"
 mkdir -p /usr/local/bin
-ln -sf "$APP/Contents/MacOS/birdwatcher" /usr/local/bin/birdwatcher
+ln -sf "$APP/Contents/MacOS/netbirdwatcher" /usr/local/bin/netbirdwatcher
 
 # Start the app for the logged-in user (not root).
 CONSOLE_USER=$(stat -f%Su /dev/console)

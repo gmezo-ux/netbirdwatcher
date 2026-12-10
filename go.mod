@@ -1,4 +1,4 @@
-module github.com/gmezo-ux/birdwatcher
+module github.com/gmezo-ux/netbirdwatcher
 
 go 1.27.5
 

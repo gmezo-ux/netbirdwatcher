@@ -1,4 +1,4 @@
-// Package app is Birdwatcher's engine: it polls NetBird, drives the scheduler,
+// Package app is NetbirdWatcher's engine: it polls NetBird, drives the scheduler,
 // shows notifications, runs hooks and persists state. UIs (tray, CLI over IPC)
 // observe it through Snapshots and act on it through its methods.
 package app
@@ -14,11 +14,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gmezo-ux/birdwatcher/internal/config"
-	"github.com/gmezo-ux/birdwatcher/internal/icons"
-	"github.com/gmezo-ux/birdwatcher/internal/netbird"
-	"github.com/gmezo-ux/birdwatcher/internal/notify"
-	"github.com/gmezo-ux/birdwatcher/internal/scheduler"
+	"github.com/gmezo-ux/netbirdwatcher/internal/config"
+	"github.com/gmezo-ux/netbirdwatcher/internal/icons"
+	"github.com/gmezo-ux/netbirdwatcher/internal/netbird"
+	"github.com/gmezo-ux/netbirdwatcher/internal/notify"
+	"github.com/gmezo-ux/netbirdwatcher/internal/scheduler"
 )
 
 // Extend support values (persisted per session key).
@@ -29,7 +29,7 @@ const (
 	SupportOff     = "disabled"
 )
 
-// Snapshot is the externally visible state (tray and `birdwatcher status --json`).
+// Snapshot is the externally visible state (tray and `netbirdwatcher status --json`).
 type Snapshot struct {
 	DaemonReachable bool        `json:"daemon_reachable"`
 	DaemonError     string      `json:"daemon_error,omitempty"`
@@ -324,12 +324,17 @@ func (e *Engine) Snapshot() Snapshot {
 	s.Level = icons.LevelInactive
 	if e.key != "" {
 		ss := e.session()
-		if !ss.ExpiresAt.IsZero() {
-			exp := ss.ExpiresAt
+		exp, src := ss.ExpiresAt, ss.Source
+		if !st.ExpiresAt.IsZero() {
+			// NetBird's live deadline is authoritative (also covers standalone CLI use,
+			// where the scheduler has not run yet).
+			exp, src = st.ExpiresAt, scheduler.SourceNetBird
+		}
+		if !exp.IsZero() {
 			s.ExpiresAt = &exp
 			rem := exp.Sub(now)
 			s.RemainingSec = int64(rem / time.Second)
-			s.Source = string(ss.Source)
+			s.Source = string(src)
 			if s.Connected && rem > 0 {
 				s.CanSnooze = true
 				switch {
@@ -535,7 +540,7 @@ func (e *Engine) Extend() error {
 	e.mu.Lock()
 	if e.cfg.AllowExtend == config.ExtendOff {
 		e.mu.Unlock()
-		return errors.New("session extension is disabled in the Birdwatcher config (allow_extend = off)")
+		return errors.New("session extension is disabled in the NetbirdWatcher config (allow_extend = off)")
 	}
 	if e.extending {
 		e.mu.Unlock()

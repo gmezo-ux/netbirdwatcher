@@ -1,4 +1,4 @@
-// Package autostart registers Birdwatcher to start at user login.
+// Package autostart registers NetbirdWatcher to start at user login.
 package autostart
 
 import (

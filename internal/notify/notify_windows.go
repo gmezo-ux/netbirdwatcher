@@ -41,16 +41,16 @@ $ErrorActionPreference = 'Stop'
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null
 $x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
 $t = $x.GetElementsByTagName('text')
-$t.Item(0).AppendChild($x.CreateTextNode($env:BW_TITLE)) > $null
-$t.Item(1).AppendChild($x.CreateTextNode($env:BW_BODY)) > $null
-if ($env:BW_SILENT -eq '1') { $a = $x.CreateElement('audio'); $a.SetAttribute('silent','true'); $x.DocumentElement.AppendChild($a) > $null }
+$t.Item(0).AppendChild($x.CreateTextNode($env:NBW_TITLE)) > $null
+$t.Item(1).AppendChild($x.CreateTextNode($env:NBW_BODY)) > $null
+if ($env:NBW_SILENT -eq '1') { $a = $x.CreateElement('audio'); $a.SetAttribute('silent','true'); $x.DocumentElement.AppendChild($a) > $null }
 $n = [Windows.UI.Notifications.ToastNotification]::new($x)
 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe').Show($n)
 `
 
 const promptScript = `
 Add-Type -AssemblyName Microsoft.VisualBasic
-$r = [Microsoft.VisualBasic.Interaction]::InputBox($env:BW_BODY, $env:BW_TITLE, $env:BW_DEFAULT)
+$r = [Microsoft.VisualBasic.Interaction]::InputBox($env:NBW_BODY, $env:NBW_TITLE, $env:NBW_DEFAULT)
 if ($r -eq '') { exit 1 }
 [Console]::Out.Write($r)
 `
@@ -95,7 +95,7 @@ func banner(title, body string, sound bool) error {
 	if sound {
 		silent = "0"
 	}
-	_, _, err := runPS(30*time.Second, toastScript, "BW_TITLE="+title, "BW_BODY="+body, "BW_SILENT="+silent)
+	_, _, err := runPS(30*time.Second, toastScript, "NBW_TITLE="+title, "NBW_BODY="+body, "NBW_SILENT="+silent)
 	return err
 }
 
@@ -142,7 +142,7 @@ func alert(title, body string, buttons []string) (int, error) {
 }
 
 func prompt(title, message, def string) (string, bool, error) {
-	out, code, err := runPS(time.Hour, promptScript, "BW_TITLE="+title, "BW_BODY="+message, "BW_DEFAULT="+def)
+	out, code, err := runPS(time.Hour, promptScript, "NBW_TITLE="+title, "NBW_BODY="+message, "NBW_DEFAULT="+def)
 	if err != nil {
 		return "", false, err
 	}

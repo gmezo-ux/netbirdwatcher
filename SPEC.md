@@ -1,4 +1,4 @@
-# Birdwatcher — Spec (v1)
+# NetbirdWatcher — Spec (v1)
 
 A tiny cross-platform tray utility that warns before a NetBird VPN session expires.
 
@@ -20,14 +20,14 @@ A tiny cross-platform tray utility that warns before a NetBird VPN session expir
   - Config `allow_extend = auto | on | off` (default `auto`).
 - Coexists with NetBird's built-in session warning (does not dismiss it).
 - Sleep/wake aware: re-evaluate on wake; fire a missed reminder immediately when it's still relevant.
-- Optional hook commands on each reminder and on expiry (env: `BW_EVENT`, `BW_REMAINING_SEC`, `BW_EXPIRES_AT`).
+- Optional hook commands on each reminder and on expiry (env: `NBW_EVENT`, `NBW_REMAINING_SEC`, `NBW_EXPIRES_AT`).
 
 ## Tray
 - Bird + binoculars logo. Icon color: normal → amber (<1h) → red (<5m) → grey (disconnected/expired).
 - Menu: time remaining / expires-at, Extend session, Snooze, Reminders…, Session length…, Launch at login, Open config, Quit.
 
 ## CLI
-`birdwatcher status | extend | snooze <dur> | config get/set | reminders add/rm/list | run (headless)`
+`netbirdwatcher status | extend | snooze <dur> | config get/set | reminders add/rm/list | run (headless)`
 - CLI talks to the running tray instance through a local socket, or works standalone.
 
 ## Non-functional

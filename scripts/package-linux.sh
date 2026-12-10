@@ -6,11 +6,11 @@ cd "$(dirname "$0")/.."
 VERSION="${1:-$(git describe --tags --always 2>/dev/null | sed 's/^v//' || echo dev)}"
 mkdir -p dist
 for ARCH in amd64 arm64; do
-  CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/birdwatcher-linux-$ARCH ./cmd/birdwatcher
+  CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/netbirdwatcher-linux-$ARCH ./cmd/netbirdwatcher
   STAGE="$(mktemp -d)"
-  cp dist/birdwatcher-linux-$ARCH "$STAGE/birdwatcher"
-  cp packaging/linux/birdwatcher.desktop README.md "$STAGE/"
-  tar -C "$STAGE" -czf dist/birdwatcher-$VERSION-linux-$ARCH.tar.gz birdwatcher birdwatcher.desktop README.md
+  cp dist/netbirdwatcher-linux-$ARCH "$STAGE/netbirdwatcher"
+  cp packaging/linux/netbirdwatcher.desktop README.md "$STAGE/"
+  tar -C "$STAGE" -czf dist/netbirdwatcher-$VERSION-linux-$ARCH.tar.gz netbirdwatcher netbirdwatcher.desktop README.md
   rm -rf "$STAGE"
   if command -v nfpm >/dev/null; then
     for fmt in deb rpm; do
@@ -22,14 +22,14 @@ done
 if command -v appimagetool >/dev/null; then
   for ARCH in amd64 arm64; do
     AARCH=$([[ $ARCH == amd64 ]] && echo x86_64 || echo aarch64)
-    APPDIR="$(mktemp -d)/Birdwatcher.AppDir"
+    APPDIR="$(mktemp -d)/NetbirdWatcher.AppDir"
     mkdir -p "$APPDIR/usr/bin"
-    cp dist/birdwatcher-linux-$ARCH "$APPDIR/usr/bin/birdwatcher"
-    cp packaging/linux/birdwatcher.desktop "$APPDIR/"
-    cp internal/icons/color-64.png "$APPDIR/birdwatcher.png"
-    printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/birdwatcher" "$@"\n' > "$APPDIR/AppRun"
+    cp dist/netbirdwatcher-linux-$ARCH "$APPDIR/usr/bin/netbirdwatcher"
+    cp packaging/linux/netbirdwatcher.desktop "$APPDIR/"
+    cp internal/icons/color-64.png "$APPDIR/netbirdwatcher.png"
+    printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/netbirdwatcher" "$@"\n' > "$APPDIR/AppRun"
     chmod +x "$APPDIR/AppRun"
-    ARCH=$AARCH appimagetool --no-appstream "$APPDIR" dist/Birdwatcher-$VERSION-$AARCH.AppImage
+    ARCH=$AARCH appimagetool --no-appstream "$APPDIR" dist/NetbirdWatcher-$VERSION-$AARCH.AppImage
   done
 fi
 ls -lh dist/ | grep -E 'linux|deb|rpm|AppImage'

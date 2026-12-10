@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Birdwatcher
+Name=NetbirdWatcher
 GenericName=NetBird session reminder
 Comment=Reminds you before your NetBird VPN session expires
-Exec=birdwatcher
-Icon=birdwatcher
+Exec=netbirdwatcher
+Icon=netbirdwatcher
 Terminal=false
 Categories=Network;Utility;
 Keywords=netbird;vpn;session;reminder;
