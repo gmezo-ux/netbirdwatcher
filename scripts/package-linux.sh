@@ -14,7 +14,9 @@ for ARCH in amd64 arm64; do
   rm -rf "$STAGE"
   if command -v nfpm >/dev/null; then
     for fmt in deb rpm; do
-      VERSION=$VERSION ARCH=$ARCH nfpm package -f packaging/linux/nfpm.yaml -p $fmt -t dist/
+      # nfpm does not expand env vars in file paths, so render a per-arch config.
+      sed -e "s/\${ARCH}/$ARCH/g" -e "s/\${VERSION}/$VERSION/g" packaging/linux/nfpm.yaml > dist/nfpm-$ARCH.yaml
+      nfpm package -f dist/nfpm-$ARCH.yaml -p $fmt -t dist/
     done
   fi
 done

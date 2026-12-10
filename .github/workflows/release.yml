@@ -6,6 +6,7 @@ permissions:
   contents: write
 jobs:
   macos:
+    needs: publish
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +27,18 @@ jobs:
         run: |
           xcrun notarytool submit dist/NetbirdWatcher-*.dmg --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
           xcrun stapler staple dist/NetbirdWatcher-*.dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: |
-            dist/*.dmg
-            dist/*.pkg
+      - name: Attach to release (keeps files that were already uploaded)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          for f in *.dmg *.pkg; do
+            if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qx "$f"; then
+              echo "$f already attached; leaving it unchanged"
+            else
+              gh release upload "$GITHUB_REF_NAME" "$f"
+            fi
+          done
 
   linux:
     runs-on: ubuntu-latest
@@ -67,7 +74,7 @@ jobs:
         with: { name: windows, path: dist/*.zip }
 
   publish:
-    needs: [macos, linux, windows]
+    needs: [linux, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
