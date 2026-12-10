@@ -108,6 +108,7 @@ func runApp(headless bool) int {
 		case <-sig:
 		case <-ctx.Done():
 		}
+		e.CloseAlerts()
 		log.Printf("exiting")
 		return 0
 	}
@@ -118,7 +119,7 @@ func runApp(headless bool) int {
 		go func() { <-sig; quit() }()
 	}, func() {
 		cancel()
-		log.Printf("exiting")
+		e.CloseAlerts()
 	})
 	return 0
 }

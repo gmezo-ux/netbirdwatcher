@@ -102,8 +102,12 @@ func Serve(e *app.Engine, quit func()) (stop func(), err error) {
 	})
 	post("/v1/test", func(r *http.Request) (any, error) {
 		s := config.Style(r.URL.Query().Get("style"))
+		if s == "expired" {
+			e.TestExpired()
+			return nil, nil
+		}
 		if !s.Valid() {
-			return nil, fmt.Errorf("style must be banner, sound or alert")
+			return nil, fmt.Errorf("style must be banner, sound, alert or expired")
 		}
 		e.TestReminder(s)
 		return nil, nil

@@ -1,0 +1,15 @@
+# Changelog
+
+## Unreleased
+
+- Alerts close themselves when they become stale: a new or extended session closes an open
+  warning, a newer alert replaces an older one, and quitting closes any open dialog.
+- `netbirdwatcher test expired` (and tray *Test a reminder → Session expired*) shows the expiry alert.
+- `status` shows NetBird's live deadline even when the app is not running.
+- Third-party license notices included in every package.
+- Contributor docs: CONTRIBUTING, SECURITY, issue/PR templates.
+
+## 0.1.1 — 2026-12-10
+
+First public release. macOS tested by hand; Windows and Linux builds are untested on real
+machines (see README → Platform status).

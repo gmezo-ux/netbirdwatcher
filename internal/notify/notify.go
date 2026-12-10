@@ -19,16 +19,20 @@ const AppName = "NetbirdWatcher"
 func Banner(title, body string, sound bool) error { return banner(title, body, sound) }
 
 // Alert shows a dialog that stays until the user picks a button, and returns the
-// index of the chosen button (or -1 when dismissed/timed out). buttons[len-1] is
-// the default/primary action. At most 3 buttons are supported.
-func Alert(title, body string, buttons []string) (int, error) {
+// index of the chosen button (or -1 when dismissed, timed out, or closed because
+// ctx was cancelled). buttons[len-1] is the default/primary action. At most 3 buttons.
+func Alert(ctx context.Context, title, body string, buttons []string) (int, error) {
 	if len(buttons) == 0 {
 		buttons = []string{"OK"}
 	}
 	if len(buttons) > 3 {
 		return -1, errors.New("at most 3 buttons")
 	}
-	return alert(title, body, buttons)
+	i, err := alert(ctx, title, body, buttons)
+	if ctx.Err() != nil {
+		return -1, nil // closed programmatically (e.g. the session was extended)
+	}
+	return i, err
 }
 
 // Prompt asks for a line of text. ok is false when the user cancels.
@@ -47,7 +51,12 @@ func OpenFile(path string) error { return openFile(path) }
 
 // run executes a helper command with a timeout and returns its trimmed stdout.
 func run(timeout time.Duration, name string, args ...string) (string, int, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	return runCtx(context.Background(), timeout, name, args...)
+}
+
+// runCtx is run with a parent context: cancelling it kills the helper (closing its dialog).
+func runCtx(parent context.Context, timeout time.Duration, name string, args ...string) (string, int, error) {
+	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
 	hideWindow(cmd)

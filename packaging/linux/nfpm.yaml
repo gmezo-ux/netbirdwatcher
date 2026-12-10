@@ -25,3 +25,7 @@ contents:
     dst: /usr/share/icons/hicolor/64x64/apps/netbirdwatcher.png
   - src: ./assets/logo.svg
     dst: /usr/share/icons/hicolor/scalable/apps/netbirdwatcher.svg
+  - src: ./LICENSE
+    dst: /usr/share/doc/netbirdwatcher/copyright
+  - src: ./THIRD_PARTY_NOTICES.md
+    dst: /usr/share/doc/netbirdwatcher/THIRD_PARTY_NOTICES.md

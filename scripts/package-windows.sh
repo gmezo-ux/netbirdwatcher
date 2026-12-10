@@ -14,7 +14,9 @@ for ARCH in amd64 arm64; do
   STAGE="$(mktemp -d)"
   cp dist/netbirdwatcher-windows-$ARCH.exe "$STAGE/netbirdwatcher.exe"
   cp README.md "$STAGE/README.txt"
-  (cd "$STAGE" && zip -q -9 "$OLDPWD/dist/NetbirdWatcher-$VERSION-windows-$ARCH.zip" netbirdwatcher.exe README.txt)
+  cp LICENSE "$STAGE/LICENSE.txt"
+  cp THIRD_PARTY_NOTICES.md "$STAGE/THIRD_PARTY_NOTICES.txt"
+  (cd "$STAGE" && zip -q -9 "$OLDPWD/dist/NetbirdWatcher-$VERSION-windows-$ARCH.zip" netbirdwatcher.exe README.txt LICENSE.txt THIRD_PARTY_NOTICES.txt)
   rm -rf "$STAGE"
 done
 ls -lh dist/ | grep windows

@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,6 +22,8 @@ var (
 	user32          = syscall.NewLazyDLL("user32.dll")
 	procMessageBoxW = user32.NewProc("MessageBoxW")
 	procMessageBeep = user32.NewProc("MessageBeep")
+	procFindWindowW = user32.NewProc("FindWindowW")
+	procPostMessage = user32.NewProc("PostMessageW")
 )
 
 const (
@@ -99,7 +102,27 @@ func banner(title, body string, sound bool) error {
 	return err
 }
 
-func alert(title, body string, buttons []string) (int, error) {
+func alert(ctx context.Context, title, body string, buttons []string) (int, error) {
+	// MessageBox blocks this thread; close it from outside when ctx is cancelled
+	// by posting WM_CLOSE to the dialog (class #32770) with our title.
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		select {
+		case <-ctx.Done():
+			cls, _ := syscall.UTF16PtrFromString("#32770")
+			ttl, _ := syscall.UTF16PtrFromString(title)
+			for i := 0; i < 20; i++ {
+				if h, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(ttl))); h != 0 {
+					const wmClose = 0x0010
+					procPostMessage.Call(h, wmClose, 0, 0)
+					return
+				}
+				time.Sleep(50 * time.Millisecond)
+			}
+		case <-done:
+		}
+	}()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	playSound()

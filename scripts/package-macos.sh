@@ -22,6 +22,7 @@ lipo -create -output "$APP/Contents/MacOS/netbirdwatcher" "$OUT/netbirdwatcher-d
 
 sed "s/__VERSION__/$VERSION/g" packaging/macos/Info.plist > "$APP/Contents/Info.plist"
 cp assets/NetbirdWatcher.icns "$APP/Contents/Resources/NetbirdWatcher.icns"
+cp LICENSE THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/"
 
 if [[ -n "${MACOS_SIGN_IDENTITY:-}" ]]; then
   codesign --force --options runtime --timestamp --sign "$MACOS_SIGN_IDENTITY" "$APP"

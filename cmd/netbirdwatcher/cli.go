@@ -30,8 +30,8 @@ Usage:
   netbirdwatcher reset [--at TIME|--ago DURATION]
                                       restart the estimated session timer (when NetBird
                                       does not report the deadline)
-  netbirdwatcher test [banner|sound|alert]
-                                      show a sample reminder
+  netbirdwatcher test [banner|sound|alert|expired]
+                                      show a sample reminder (or the expiry alert)
   netbirdwatcher reminders               list reminders
   netbirdwatcher reminders add DURATION [banner|sound|alert]
   netbirdwatcher reminders rm DURATION

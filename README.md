@@ -4,6 +4,11 @@
 
 > Unofficial community tool — not affiliated with or endorsed by NetBird (netbird.io).
 
+> **Platform status:** tested by hand on **macOS** only. The **Windows and Linux builds have not
+> yet been tested on real machines.** They compile and pass the automated tests, but the tray,
+> notifications and NetBird connection are unverified there. Reports welcome:
+> [Platform test report](https://github.com/gmezo-ux/netbirdwatcher/issues/new?template=platform_test.yml).
+
 A tiny tray utility that warns you **before your NetBird VPN session expires** — so the
 connection never drops on you mid-meeting.
 
@@ -55,6 +60,26 @@ On first launch NetbirdWatcher registers itself to start at login (toggle in **S
 - macOS: Homebrew and the `.pkg` set this up for you. With the DMG: `sudo ln -s /Applications/NetbirdWatcher.app/Contents/MacOS/netbirdwatcher /usr/local/bin/netbirdwatcher`
 - Windows: add the folder with `netbirdwatcher.exe` to `PATH`.
 - Linux packages install `/usr/bin/netbirdwatcher`.
+
+## Platform status and known limitations
+
+| Platform | Status |
+|----------|--------|
+| macOS 13+ | Tested by hand against NetBird 0.82: deadline matches `netbird status`, reminders, alerts, snooze, session extension, CLI, hooks. |
+| Windows 10/11 | **Untested on real machines.** Builds and passes unit tests in CI. |
+| Linux | **Untested on real machines.** Builds and passes unit tests in CI. |
+
+Known limitations:
+
+- **Not yet tested anywhere:** what happens when a session actually expires (the
+  *expired → Reconnect → sign in* flow), sleep/wake on real hardware, and switching NetBird profiles.
+- **Unsigned builds:** macOS shows a "could not verify" warning on first launch, Windows shows SmartScreen.
+- **Notification sender:** on macOS banners appear as coming from *Script Editor* (and need it to be
+  allowed to notify); on Windows from *Windows PowerShell*. Proper native notifications need a signed app.
+- **Double warnings:** if NetBird's own desktop app is running, it may show its own session warnings
+  in addition to NetbirdWatcher's.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md#testing-checklist) to help test.
 
 ## How it works
 
@@ -134,7 +159,7 @@ netbirdwatcher status [--json]
 netbirdwatcher extend | reconnect
 netbirdwatcher snooze [10m]
 netbirdwatcher reset [--at 09:15 | --ago 2h]
-netbirdwatcher test [banner|sound|alert]
+netbirdwatcher test [banner|sound|alert|expired]
 netbirdwatcher reminders [add 45m alert | rm 45m]
 netbirdwatcher config [path|show|edit|get KEY|set KEY VALUE]
 netbirdwatcher autostart [on|off|status]
@@ -149,7 +174,16 @@ Logs: `~/Library/Caches/netbirdwatcher/netbirdwatcher.log` (macOS),
 
 ## Building
 
-Requires Go 1.27+. `librsvg` only if you regenerate icons.
+Anyone can build and test their own binaries. Full instructions, including native Windows builds,
+are in [CONTRIBUTING.md](CONTRIBUTING.md#building-from-source). Quick version (Go 1.27+):
+
+```sh
+git clone https://github.com/gmezo-ux/netbirdwatcher && cd netbirdwatcher
+go test ./...
+go build -o netbirdwatcher ./cmd/netbirdwatcher
+```
+
+Make targets (`librsvg` only if you regenerate icons):
 
 ```sh
 make test          # vet + unit tests (incl. wire tests against NetBird's official gRPC server)
@@ -176,6 +210,12 @@ corresponding repository secrets are set (see the workflow).
   otherwise inject a phishing login URL); login URLs must be http(s); user text is never
   interpolated into scripts.
 
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Security
+problems: please report privately (see [SECURITY.md](SECURITY.md)).
+
 ## License
 
-MIT
+MIT. Bundled third-party components and their licenses are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

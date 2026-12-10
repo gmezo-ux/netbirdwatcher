@@ -3,6 +3,7 @@
 package notify
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -33,7 +34,7 @@ func notifySend(title, body, urgency string) error {
 	return err
 }
 
-func alert(title, body string, buttons []string) (int, error) {
+func alert(ctx context.Context, title, body string, buttons []string) (int, error) {
 	go playSound()
 	primary := buttons[len(buttons)-1]
 	switch {
@@ -46,7 +47,7 @@ func alert(title, body string, buttons []string) (int, error) {
 		if len(buttons) == 1 {
 			args = []string{"--warning", "--title", title, "--text", body, "--ok-label", primary}
 		}
-		out, code, err := run(alertTimeout, "zenity", args...)
+		out, code, err := runCtx(ctx, alertTimeout, "zenity", args...)
 		if err != nil {
 			return -1, err
 		}
@@ -67,7 +68,7 @@ func alert(title, body string, buttons []string) (int, error) {
 		default:
 			args = []string{"--title", title, "--warningyesnocancel", body, "--yes-label", buttons[2], "--no-label", buttons[1], "--cancel-label", buttons[0]}
 		}
-		_, code, err := run(alertTimeout, "kdialog", args...)
+		_, code, err := runCtx(ctx, alertTimeout, "kdialog", args...)
 		if err != nil {
 			return -1, err
 		}

@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"context"
 	"os/exec"
 	"strings"
 	"time"
@@ -18,7 +19,7 @@ func banner(title, body string, sound bool) error {
 	return osascript(10*time.Second, script, title, body)
 }
 
-func alert(title, body string, buttons []string) (int, error) {
+func alert(ctx context.Context, title, body string, buttons []string) (int, error) {
 	go playSound()
 	script := []string{
 		"on run argv",
@@ -29,7 +30,7 @@ func alert(title, body string, buttons []string) (int, error) {
 		"return button returned of r",
 		"end run",
 	}
-	out, code, err := runOsa(alertTimeout, script, append([]string{title, body}, buttons...)...)
+	out, code, err := runOsaCtx(ctx, alertTimeout, script, append([]string{title, body}, buttons...)...)
 	if err != nil || code != 0 {
 		return -1, err
 	}
@@ -70,11 +71,15 @@ func osascript(timeout time.Duration, script []string, args ...string) error {
 }
 
 func runOsa(timeout time.Duration, script []string, args ...string) (string, int, error) {
+	return runOsaCtx(context.Background(), timeout, script, args...)
+}
+
+func runOsaCtx(ctx context.Context, timeout time.Duration, script []string, args ...string) (string, int, error) {
 	a := make([]string, 0, len(script)*2+len(args))
 	for _, l := range script {
 		a = append(a, "-e", l)
 	}
 	a = append(a, args...)
-	out, code, err := run(timeout, "osascript", a...)
+	out, code, err := runCtx(ctx, timeout, "osascript", a...)
 	return strings.TrimSpace(out), code, err
 }

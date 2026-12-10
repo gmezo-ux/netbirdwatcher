@@ -60,23 +60,30 @@ type persisted struct {
 type Engine struct {
 	Version string
 
-	mu        sync.Mutex
-	cfg       config.Config
-	cfgErr    error
-	cfgMod    time.Time
-	nb        *netbird.Client
-	data      persisted
-	saved     []byte
-	key       string
-	last      netbird.Status
-	prevObs   scheduler.Observation
-	lastPoll  time.Time
-	extending bool
-	alertOpen bool
-	subs      []func(Snapshot)
-	poke      chan struct{}
-	statePath string
+	mu          sync.Mutex
+	cfg         config.Config
+	cfgErr      error
+	cfgMod      time.Time
+	nb          *netbird.Client
+	data        persisted
+	saved       []byte
+	key         string
+	last        netbird.Status
+	prevObs     scheduler.Observation
+	lastPoll    time.Time
+	extending   bool
+	alertCancel context.CancelFunc // closes the alert dialog currently on screen
+	alertSeq    int
+	subs        []func(Snapshot)
+	poke        chan struct{}
+	statePath   string
 }
+
+// Seams for tests.
+var (
+	showAlert  = notify.Alert
+	showBanner = notify.Banner
+)
 
 // tick is the evaluation interval; reminders are accurate to about this.
 const tick = 10 * time.Second
@@ -387,6 +394,8 @@ func (e *Engine) handle(ev scheduler.Event, cfg config.Config) {
 	env := hookEnv(ev)
 	switch ev.Kind {
 	case scheduler.EventSessionStart:
+		// A new or extended session makes any warning still on screen stale.
+		e.closeAlert()
 		runHook(cfg.Hooks.SessionStart, env)
 		if !cfg.NotifyOnStart {
 			return
@@ -418,15 +427,19 @@ func (e *Engine) handle(ev scheduler.Event, cfg config.Config) {
 		if !cfg.NotifyOnExpiry {
 			return
 		}
-		go func() {
-			choice := e.alert("NetBird session expired", "Your NetBird VPN session has ended. Reconnect to sign in again.", []string{"Dismiss", "Reconnect"})
-			if choice == 1 {
-				if err := e.Reconnect(); err != nil {
-					e.banner("Reconnect failed", err.Error(), false)
-				}
-			}
-		}()
+		e.expiredAlert()
 	}
+}
+
+func (e *Engine) expiredAlert() {
+	go func() {
+		choice := e.alert("NetBird session expired", "Your NetBird VPN session has ended. Reconnect to sign in again.", []string{"Dismiss", "Reconnect"})
+		if choice == 1 {
+			if err := e.Reconnect(); err != nil {
+				e.banner("Reconnect failed", err.Error(), false)
+			}
+		}
+	}()
 }
 
 func (e *Engine) remind(ev scheduler.Event, style config.Style, cfg config.Config) {
@@ -466,30 +479,53 @@ func (e *Engine) remind(ev scheduler.Event, style config.Style, cfg config.Confi
 
 func (e *Engine) banner(title, body string, sound bool) {
 	go func() {
-		if err := notify.Banner(title, body, sound); err != nil {
+		if err := showBanner(title, body, sound); err != nil {
 			log.Printf("notification failed: %v", err)
 		}
 	}()
 }
 
-// alert shows one blocking dialog at a time; if one is already open the new
-// message is shown as a sound banner instead of stacking dialogs.
+// alert shows one dialog at a time. A newer alert replaces an older one that is
+// still open (its information is stale), and closeAlert removes it entirely.
+// Returns the chosen button index, or -1 when dismissed or replaced.
 func (e *Engine) alert(title, body string, buttons []string) int {
+	ctx, cancel := context.WithCancel(context.Background())
 	e.mu.Lock()
-	if e.alertOpen {
-		e.mu.Unlock()
-		e.banner(title, body, true)
-		return -1
+	if e.alertCancel != nil {
+		e.alertCancel()
 	}
-	e.alertOpen = true
+	e.alertSeq++
+	seq := e.alertSeq
+	e.alertCancel = cancel
 	e.mu.Unlock()
-	defer func() { e.mu.Lock(); e.alertOpen = false; e.mu.Unlock() }()
-	choice, err := notify.Alert(title, body, buttons)
+	defer func() {
+		e.mu.Lock()
+		if e.alertSeq == seq {
+			e.alertCancel = nil
+		}
+		e.mu.Unlock()
+		cancel()
+	}()
+	choice, err := showAlert(ctx, title, body, buttons)
 	if err != nil {
 		log.Printf("alert failed, falling back to banner: %v", err)
 		e.banner(title, body, true)
 	}
 	return choice
+}
+
+// CloseAlerts closes any open alert dialog (called on quit so no dialog outlives the app).
+func (e *Engine) CloseAlerts() { e.closeAlert() }
+
+// closeAlert closes the alert dialog on screen, if any.
+func (e *Engine) closeAlert() {
+	e.mu.Lock()
+	if e.alertCancel != nil {
+		e.alertCancel()
+		e.alertCancel = nil
+		log.Printf("closed stale alert")
+	}
+	e.mu.Unlock()
 }
 
 // --- Actions ---
@@ -598,6 +634,9 @@ func (e *Engine) Reconnect() error {
 	}
 	return nil
 }
+
+// TestExpired shows the session-expired alert (its Reconnect button really runs `netbird up`).
+func (e *Engine) TestExpired() { e.expiredAlert() }
 
 // TestReminder shows a sample reminder in the given style.
 func (e *Engine) TestReminder(style config.Style) {

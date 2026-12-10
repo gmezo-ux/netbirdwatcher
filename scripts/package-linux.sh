@@ -9,8 +9,8 @@ for ARCH in amd64 arm64; do
   CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/netbirdwatcher-linux-$ARCH ./cmd/netbirdwatcher
   STAGE="$(mktemp -d)"
   cp dist/netbirdwatcher-linux-$ARCH "$STAGE/netbirdwatcher"
-  cp packaging/linux/netbirdwatcher.desktop README.md "$STAGE/"
-  tar -C "$STAGE" -czf dist/netbirdwatcher-$VERSION-linux-$ARCH.tar.gz netbirdwatcher netbirdwatcher.desktop README.md
+  cp packaging/linux/netbirdwatcher.desktop README.md LICENSE THIRD_PARTY_NOTICES.md "$STAGE/"
+  tar -C "$STAGE" -czf dist/netbirdwatcher-$VERSION-linux-$ARCH.tar.gz netbirdwatcher netbirdwatcher.desktop README.md LICENSE THIRD_PARTY_NOTICES.md
   rm -rf "$STAGE"
   if command -v nfpm >/dev/null; then
     for fmt in deb rpm; do
@@ -29,6 +29,7 @@ if command -v appimagetool >/dev/null; then
     cp dist/netbirdwatcher-linux-$ARCH "$APPDIR/usr/bin/netbirdwatcher"
     cp packaging/linux/netbirdwatcher.desktop "$APPDIR/"
     cp internal/icons/color-64.png "$APPDIR/netbirdwatcher.png"
+    mkdir -p "$APPDIR/usr/share/doc/netbirdwatcher" && cp LICENSE THIRD_PARTY_NOTICES.md "$APPDIR/usr/share/doc/netbirdwatcher/"
     printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/netbirdwatcher" "$@"\n' > "$APPDIR/AppRun"
     chmod +x "$APPDIR/AppRun"
     ARCH=$AARCH appimagetool --no-appstream "$APPDIR" dist/NetbirdWatcher-$VERSION-$AARCH.AppImage

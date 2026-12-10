@@ -65,12 +65,23 @@ type reminderRow struct {
 
 // Run blocks running the tray event loop (must be called on the main goroutine).
 func Run(e *app.Engine, logPath string, onReady func(quit func()), onExit func()) {
-	t := &Tray{e: e, logPath: logPath, quit: systray.Quit, level: "-"}
+	// Clean up before systray.Quit: on macOS the tray library terminates the app
+	// without reliably calling onExit, so open dialogs would otherwise linger.
+	var once sync.Once
+	quit := func() {
+		once.Do(func() {
+			log.Printf("exiting")
+			e.CloseAlerts()
+			time.Sleep(300 * time.Millisecond) // let dialog helpers be killed
+			systray.Quit()
+		})
+	}
+	t := &Tray{e: e, logPath: logPath, quit: quit, level: "-"}
 	systray.Run(func() {
 		t.build()
 		e.Subscribe(t.update)
 		t.update(e.Snapshot())
-		onReady(systray.Quit)
+		onReady(quit)
 	}, onExit)
 }
 
@@ -141,6 +152,7 @@ func (t *Tray) build() {
 		s := s
 		on(test.AddSubMenuItem(s.label, ""), func() { t.e.TestReminder(s.style) })
 	}
+	on(test.AddSubMenuItem("Session expired", "Shows the expiry alert; its Reconnect button runs 'netbird up'"), func() { t.e.TestExpired() })
 	systray.AddSeparator()
 	about := systray.AddMenuItem("NetbirdWatcher "+t.e.Version, "")
 	about.Disable()

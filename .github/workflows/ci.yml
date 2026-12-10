@@ -18,6 +18,9 @@ jobs:
         with: { go-version-file: go.mod }
       - run: go vet ./...
       - run: go test -race ./...
+      - name: Third-party notices are up to date
+        if: matrix.os == 'ubuntu-latest'
+        run: scripts/gen-notices.sh && git diff --exit-code THIRD_PARTY_NOTICES.md
       - name: Cross-compile all targets
         if: matrix.os == 'ubuntu-latest'
         run: |
