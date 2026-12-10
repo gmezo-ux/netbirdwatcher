@@ -1,15 +1,15 @@
-# Homebrew cask template. Publish in a tap repo (e.g. homebrew-tap/Casks/netbirdwatcher.rb)
-# and update version + sha256 (from SHA256SUMS.txt) on each release.
+# Published at https://github.com/gmezo-ux/homebrew-tap (Casks/netbirdwatcher.rb).
+# On each release: bump version and set sha256 from the release SHA256SUMS.txt.
 cask "netbirdwatcher" do
-  version "0.1.0"
-  sha256 "REPLACE_WITH_DMG_SHA256"
+  version "0.1.1"
+  sha256 "0781416fd9ef92788712f0de4c3f79d8f804ba66d710896c8475e44e578c9b45"
 
   url "https://github.com/gmezo-ux/netbirdwatcher/releases/download/v#{version}/NetbirdWatcher-#{version}.dmg"
   name "NetbirdWatcher"
   desc "Reminds you before your NetBird VPN session expires"
   homepage "https://github.com/gmezo-ux/netbirdwatcher"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "NetbirdWatcher.app"
   binary "#{appdir}/NetbirdWatcher.app/Contents/MacOS/netbirdwatcher"

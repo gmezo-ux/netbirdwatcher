@@ -23,11 +23,17 @@ connection never drops on you mid-meeting.
 
 | OS | Download | Notes |
 |----|----------|-------|
-| macOS 13+ (Intel & Apple Silicon) | `NetbirdWatcher-<ver>.dmg` | Drag to Applications. Unsigned builds: right-click → **Open** the first time. |
+| macOS 13+ (Intel & Apple Silicon) | `NetbirdWatcher-<ver>.dmg` or `.pkg` | Drag to Applications. Unsigned builds: right-click → **Open** the first time. |
 | Windows 10/11 | `NetbirdWatcher-<ver>-windows-<arch>.zip` | Unzip anywhere and run `netbirdwatcher.exe`. SmartScreen: **More info → Run anyway**. |
 | Linux | `.deb`, `.rpm`, `.AppImage`, or `.tar.gz` | Needs a StatusNotifier tray (KDE, XFCE, Cinnamon…; GNOME needs the *AppIndicator* extension). `notify-send` and `zenity`/`kdialog` recommended. |
 
-Homebrew (once a tap is published): `brew install --cask netbirdwatcher`.
+**Homebrew (macOS):**
+
+```sh
+brew tap gmezo-ux/tap
+brew trust gmezo-ux/tap
+brew install --cask netbirdwatcher   # app + `netbirdwatcher` command
+```
 
 On first launch NetbirdWatcher registers itself to start at login (toggle in **Settings**).
 
