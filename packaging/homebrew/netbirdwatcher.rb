@@ -22,4 +22,11 @@ cask "netbirdwatcher" do
     "~/Library/Caches/netbirdwatcher",
     "~/Library/LaunchAgents/app.netbirdwatcher.agent.plist",
   ]
+
+  caveats <<~EOS
+    NetbirdWatcher is not yet signed with an Apple Developer ID, so macOS
+    blocks the first launch (including running `netbirdwatcher` in Terminal).
+    When the "could not verify" warning appears, click "Done" (NOT "Move to Trash"),
+    then open System Settings > Privacy & Security and click "Open Anyway".
+  EOS
 end

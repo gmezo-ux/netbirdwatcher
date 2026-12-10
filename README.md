@@ -28,8 +28,11 @@ brew tap gmezo-ux/tap && brew trust gmezo-ux/tap
 brew install --cask netbirdwatcher
 ```
 
-Then open **NetbirdWatcher** from Applications. Look for the bird in your menu bar. First launch
-of this unsigned build: if macOS blocks it, go to **System Settings → Privacy & Security → Open Anyway**.
+Then open **NetbirdWatcher** from Applications. Look for the bird in your menu bar.
+
+**First launch (unsigned build):** macOS shows a "could not verify" warning, even when you just
+run `netbirdwatcher` in Terminal. Click **Done** (**not** *Move to Trash*), then go to
+**System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
 
 **Windows / Linux / manual macOS:** download from the
 [latest release](https://github.com/gmezo-ux/netbirdwatcher/releases/latest) (see [Install](#install)).
