@@ -1,0 +1,27 @@
+# nfpm config for .deb and .rpm: VERSION and ARCH come from the environment.
+name: birdwatcher
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: net
+priority: optional
+maintainer: Birdwatcher contributors
+description: |
+  Tray utility that reminds you before your NetBird VPN session expires.
+  Reads the session deadline from the NetBird daemon (0.82+) and warns at
+  configurable times, with one-click session extension.
+homepage: https://github.com/birdwatcher-app/birdwatcher
+license: MIT
+recommends:
+  - libnotify-bin
+  - zenity
+contents:
+  - src: ./dist/birdwatcher-linux-${ARCH}
+    dst: /usr/bin/birdwatcher
+    file_info: { mode: 0755 }
+  - src: ./packaging/linux/birdwatcher.desktop
+    dst: /usr/share/applications/birdwatcher.desktop
+  - src: ./internal/icons/color-64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/birdwatcher.png
+  - src: ./assets/logo.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/birdwatcher.svg

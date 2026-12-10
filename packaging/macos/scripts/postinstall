@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs as root after the .pkg installs Birdwatcher.app.
+APP="/Applications/Birdwatcher.app"
+mkdir -p /usr/local/bin
+ln -sf "$APP/Contents/MacOS/birdwatcher" /usr/local/bin/birdwatcher
+
+# Start the app for the logged-in user (not root).
+CONSOLE_USER=$(stat -f%Su /dev/console)
+if [ -n "$CONSOLE_USER" ] && [ "$CONSOLE_USER" != "root" ]; then
+  launchctl asuser "$(id -u "$CONSOLE_USER")" sudo -u "$CONSOLE_USER" open "$APP" || true
+fi
+exit 0

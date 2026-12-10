@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Birdwatcher
+GenericName=NetBird session reminder
+Comment=Reminds you before your NetBird VPN session expires
+Exec=birdwatcher
+Icon=birdwatcher
+Terminal=false
+Categories=Network;Utility;
+Keywords=netbird;vpn;session;reminder;
+StartupNotify=false
