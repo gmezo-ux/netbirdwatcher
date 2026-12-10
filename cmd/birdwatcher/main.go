@@ -13,13 +13,13 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/birdwatcher-app/birdwatcher/internal/app"
-	"github.com/birdwatcher-app/birdwatcher/internal/autostart"
-	"github.com/birdwatcher-app/birdwatcher/internal/config"
-	"github.com/birdwatcher-app/birdwatcher/internal/icons"
-	"github.com/birdwatcher-app/birdwatcher/internal/ipc"
-	"github.com/birdwatcher-app/birdwatcher/internal/notify"
-	"github.com/birdwatcher-app/birdwatcher/internal/tray"
+	"github.com/gmezo-ux/birdwatcher/internal/app"
+	"github.com/gmezo-ux/birdwatcher/internal/autostart"
+	"github.com/gmezo-ux/birdwatcher/internal/config"
+	"github.com/gmezo-ux/birdwatcher/internal/icons"
+	"github.com/gmezo-ux/birdwatcher/internal/ipc"
+	"github.com/gmezo-ux/birdwatcher/internal/notify"
+	"github.com/gmezo-ux/birdwatcher/internal/tray"
 )
 
 // version is set at build time: -ldflags "-X main.version=1.2.3"

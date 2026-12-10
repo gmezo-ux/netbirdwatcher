@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/birdwatcher-app/birdwatcher/internal/app"
-	"github.com/birdwatcher-app/birdwatcher/internal/autostart"
-	"github.com/birdwatcher-app/birdwatcher/internal/config"
-	"github.com/birdwatcher-app/birdwatcher/internal/ipc"
-	"github.com/birdwatcher-app/birdwatcher/internal/notify"
+	"github.com/gmezo-ux/birdwatcher/internal/app"
+	"github.com/gmezo-ux/birdwatcher/internal/autostart"
+	"github.com/gmezo-ux/birdwatcher/internal/config"
+	"github.com/gmezo-ux/birdwatcher/internal/ipc"
+	"github.com/gmezo-ux/birdwatcher/internal/notify"
 )
 
 const usage = `Birdwatcher — reminders before your NetBird VPN session expires.

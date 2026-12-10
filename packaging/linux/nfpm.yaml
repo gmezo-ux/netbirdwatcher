@@ -10,7 +10,7 @@ description: |
   Tray utility that reminds you before your NetBird VPN session expires.
   Reads the session deadline from the NetBird daemon (0.82+) and warns at
   configurable times, with one-click session extension.
-homepage: https://github.com/birdwatcher-app/birdwatcher
+homepage: https://github.com/gmezo-ux/birdwatcher
 license: MIT
 recommends:
   - libnotify-bin

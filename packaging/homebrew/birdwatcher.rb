@@ -4,10 +4,10 @@ cask "birdwatcher" do
   version "0.1.0"
   sha256 "REPLACE_WITH_DMG_SHA256"
 
-  url "https://github.com/birdwatcher-app/birdwatcher/releases/download/v#{version}/Birdwatcher-#{version}.dmg"
+  url "https://github.com/gmezo-ux/birdwatcher/releases/download/v#{version}/Birdwatcher-#{version}.dmg"
   name "Birdwatcher"
   desc "Reminds you before your NetBird VPN session expires"
-  homepage "https://github.com/birdwatcher-app/birdwatcher"
+  homepage "https://github.com/gmezo-ux/birdwatcher"
 
   depends_on macos: ">= :ventura"
 

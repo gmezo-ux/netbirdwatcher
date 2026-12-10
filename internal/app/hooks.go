@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/birdwatcher-app/birdwatcher/internal/scheduler"
+	"github.com/gmezo-ux/birdwatcher/internal/scheduler"
 )
 
 func hookEnv(ev scheduler.Event) []string {

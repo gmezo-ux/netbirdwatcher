@@ -16,8 +16,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/birdwatcher-app/birdwatcher/internal/app"
-	"github.com/birdwatcher-app/birdwatcher/internal/config"
+	"github.com/gmezo-ux/birdwatcher/internal/app"
+	"github.com/gmezo-ux/birdwatcher/internal/config"
 )
 
 // SocketPath returns the control socket location (short enough for sun_path limits).

@@ -14,11 +14,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/birdwatcher-app/birdwatcher/internal/config"
-	"github.com/birdwatcher-app/birdwatcher/internal/icons"
-	"github.com/birdwatcher-app/birdwatcher/internal/netbird"
-	"github.com/birdwatcher-app/birdwatcher/internal/notify"
-	"github.com/birdwatcher-app/birdwatcher/internal/scheduler"
+	"github.com/gmezo-ux/birdwatcher/internal/config"
+	"github.com/gmezo-ux/birdwatcher/internal/icons"
+	"github.com/gmezo-ux/birdwatcher/internal/netbird"
+	"github.com/gmezo-ux/birdwatcher/internal/notify"
+	"github.com/gmezo-ux/birdwatcher/internal/scheduler"
 )
 
 // Extend support values (persisted per session key).
