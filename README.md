@@ -19,27 +19,37 @@ connection never drops on you mid-meeting.
 - Full **CLI**, **hook commands** for your own automations, launch at login.
 - One small native binary per OS (~7 MB, ~14 MB memory). No runtime, no Electron.
 
+## Quick install
+
+**macOS (Homebrew):**
+
+```sh
+brew tap gmezo-ux/tap && brew trust gmezo-ux/tap
+brew install --cask netbirdwatcher
+```
+
+Then open **NetbirdWatcher** from Applications. Look for the bird in your menu bar. First launch
+of this unsigned build: if macOS blocks it, go to **System Settings → Privacy & Security → Open Anyway**.
+
+**Windows / Linux / manual macOS:** download from the
+[latest release](https://github.com/gmezo-ux/netbirdwatcher/releases/latest) (see [Install](#install)).
+
 ## Install
 
 | OS | Download | Notes |
 |----|----------|-------|
-| macOS 13+ (Intel & Apple Silicon) | `NetbirdWatcher-<ver>.dmg` or `.pkg` | Drag to Applications. Unsigned builds: right-click → **Open** the first time. |
+| macOS 13+ (Intel & Apple Silicon) | `NetbirdWatcher-<ver>.dmg` or `.pkg` | DMG: drag to Applications. PKG: also installs the `netbirdwatcher` command. Unsigned builds: right-click → **Open** the first time. |
 | Windows 10/11 | `NetbirdWatcher-<ver>-windows-<arch>.zip` | Unzip anywhere and run `netbirdwatcher.exe`. SmartScreen: **More info → Run anyway**. |
 | Linux | `.deb`, `.rpm`, `.AppImage`, or `.tar.gz` | Needs a StatusNotifier tray (KDE, XFCE, Cinnamon…; GNOME needs the *AppIndicator* extension). `notify-send` and `zenity`/`kdialog` recommended. |
 
-**Homebrew (macOS):**
-
-```sh
-brew tap gmezo-ux/tap
-brew trust gmezo-ux/tap
-brew install --cask netbirdwatcher   # app + `netbirdwatcher` command
-```
+**Homebrew (macOS):** `brew tap gmezo-ux/tap && brew trust gmezo-ux/tap && brew install --cask netbirdwatcher`.
+This installs the app and the `netbirdwatcher` command, and `brew upgrade` keeps it up to date.
 
 On first launch NetbirdWatcher registers itself to start at login (toggle in **Settings**).
 
 ### Command line
 
-- macOS: `sudo ln -s /Applications/NetbirdWatcher.app/Contents/MacOS/netbirdwatcher /usr/local/bin/netbirdwatcher`
+- macOS: Homebrew and the `.pkg` set this up for you. With the DMG: `sudo ln -s /Applications/NetbirdWatcher.app/Contents/MacOS/netbirdwatcher /usr/local/bin/netbirdwatcher`
 - Windows: add the folder with `netbirdwatcher.exe` to `PATH`.
 - Linux packages install `/usr/bin/netbirdwatcher`.
 
