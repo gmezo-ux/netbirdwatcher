@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-12-10
 
 - Alerts close themselves when they become stale: a new or extended session closes an open
   warning, a newer alert replaces an older one, and quitting closes any open dialog.
