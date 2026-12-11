@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 OUT=THIRD_PARTY_NOTICES.md
 mods=$(for os in darwin windows linux; do
   GOOS=$os go list -deps -f '{{if .Module}}{{if not .Module.Main}}{{.Module.Path}}@{{.Module.Version}}{{end}}{{end}}' ./cmd/netbirdwatcher
-done | sort -u)
+done | LC_ALL=C sort -u)
 {
   echo "# Third-party notices"
   echo
