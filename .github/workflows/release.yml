@@ -6,6 +6,10 @@ permissions:
   contents: write
 jobs:
   macos:
+    # GitHub has not been assigning this account macOS runners, so the job is opt-in:
+    # set repository variable MACOS_RUNNERS=true to re-enable. Until then, build the
+    # DMG/PKG locally (make dmg) and upload them, plus their lines in SHA256SUMS.txt.
+    if: vars.MACOS_RUNNERS == 'true'
     needs: publish
     runs-on: macos-latest
     steps:

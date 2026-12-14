@@ -53,7 +53,8 @@ run `netbirdwatcher` in Terminal. Click **Done** (**not** *Move to Trash*), then
 **Homebrew (macOS):** `brew tap gmezo-ux/tap && brew trust gmezo-ux/tap && brew install --cask netbirdwatcher`.
 This installs the app and the `netbirdwatcher` command, and `brew upgrade` keeps it up to date.
 
-On first launch NetbirdWatcher registers itself to start at login (toggle in **Settings**).
+NetbirdWatcher registers itself to start at login, and restores that after upgrades unless you
+turned it off (toggle in **Settings**, or `netbirdwatcher autostart off`).
 
 ### Command line
 

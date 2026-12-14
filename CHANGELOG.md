@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 — 2026-12-14
+
+- Launch at login survives upgrades: `brew upgrade` deletes the LaunchAgent, so the app now
+  restores it on every start unless you turned launch at login off.
+
+## 0.1.2 — 2026-12-10
 
 - Alerts close themselves when they become stale: a new or extended session closes an open
   warning, a newer alert replaces an older one, and quitting closes any open dialog.
