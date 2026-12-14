@@ -91,10 +91,16 @@ func runApp(headless bool) int {
 	}
 	defer stopIPC()
 
-	if firstRun && !headless && looksInstalled() {
-		if err := autostart.Enable(); err != nil {
+	// Checked on every start, not just the first: upgrades can delete the registration.
+	// Dev builds only register on first run, so a local test build doesn't claim the login slot.
+	if !headless && looksInstalled() && (firstRun || isRelease(version)) {
+		if restored, err := autostart.Ensure(); err != nil {
 			log.Printf("enabling launch at login: %v", err)
+		} else if restored && !firstRun {
+			log.Printf("launch at login was missing; re-registered")
 		}
+	}
+	if firstRun && !headless && looksInstalled() {
 		notify.Banner("NetbirdWatcher is watching", "You'll be reminded before your NetBird session expires. Click the bird icon to change settings.", false)
 	}
 
@@ -122,6 +128,20 @@ func runApp(headless bool) int {
 		e.CloseAlerts()
 	})
 	return 0
+}
+
+// isRelease reports a plain X.Y.Z version; `git describe` builds (0.1.2-3-gabc) and "dev" are not.
+func isRelease(v string) bool {
+	parts := strings.Split(v, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	for _, p := range parts {
+		if p == "" || strings.Trim(p, "0123456789") != "" {
+			return false
+		}
+	}
+	return true
 }
 
 // looksInstalled avoids registering throwaway builds (go run, temp dirs) as login items.
