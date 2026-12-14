@@ -242,7 +242,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 ```
 
-## github.com/Microsoft/go-winio (v0.6.2)
+## github.com/Microsoft/go-winio (v0.6.4)
 
 ```
 The MIT License (MIT)
