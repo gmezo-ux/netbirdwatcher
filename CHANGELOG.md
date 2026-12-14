@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 — 2026-12-14
 
 - **About NetbirdWatcher…** menu item: version, author, license, and a button to open the
   project page. It replaces the greyed-out version line.
