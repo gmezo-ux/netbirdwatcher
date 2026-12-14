@@ -31,6 +31,7 @@ const (
 	mbOKCancel      = 0x1
 	mbYesNoCancel   = 0x3
 	mbIconWarning   = 0x30
+	mbIconInfo      = 0x40
 	mbSetForeground = 0x10000
 	mbTopmost       = 0x40000
 	idOK, idCancel  = 1, 2
@@ -102,7 +103,7 @@ func banner(title, body string, sound bool) error {
 	return err
 }
 
-func alert(ctx context.Context, title, body string, buttons []string) (int, error) {
+func alert(ctx context.Context, title, body string, buttons []string, info bool) (int, error) {
 	// MessageBox blocks this thread; close it from outside when ctx is cancelled
 	// by posting WM_CLOSE to the dialog (class #32770) with our title.
 	done := make(chan struct{})
@@ -125,7 +126,12 @@ func alert(ctx context.Context, title, body string, buttons []string) (int, erro
 	}()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	playSound()
+	icon := uintptr(mbIconWarning)
+	if info {
+		icon = mbIconInfo
+	} else {
+		playSound()
+	}
 
 	var flags uintptr
 	var hint string
@@ -144,7 +150,7 @@ func alert(ctx context.Context, title, body string, buttons []string) (int, erro
 	}
 	t, _ := syscall.UTF16PtrFromString(title)
 	b, _ := syscall.UTF16PtrFromString(body)
-	r, _, _ := procMessageBoxW.Call(0, uintptr(unsafe.Pointer(b)), uintptr(unsafe.Pointer(t)), flags|mbIconWarning|mbTopmost|mbSetForeground)
+	r, _, _ := procMessageBoxW.Call(0, uintptr(unsafe.Pointer(b)), uintptr(unsafe.Pointer(t)), flags|icon|mbTopmost|mbSetForeground)
 	switch len(buttons) {
 	case 1:
 		return 0, nil

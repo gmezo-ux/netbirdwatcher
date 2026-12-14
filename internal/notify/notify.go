@@ -28,11 +28,24 @@ func Alert(ctx context.Context, title, body string, buttons []string) (int, erro
 	if len(buttons) > 3 {
 		return -1, errors.New("at most 3 buttons")
 	}
-	i, err := alert(ctx, title, body, buttons)
+	i, err := alert(ctx, title, body, buttons, false)
 	if ctx.Err() != nil {
 		return -1, nil // closed programmatically (e.g. the session was extended)
 	}
 	return i, err
+}
+
+// Info shows an informational dialog (no attention sound, information icon) and
+// returns the chosen button index, or -1 when dismissed. buttons[len-1] is the default.
+// At most 3 buttons.
+func Info(title, body string, buttons []string) (int, error) {
+	if len(buttons) == 0 {
+		buttons = []string{"OK"}
+	}
+	if len(buttons) > 3 {
+		return -1, errors.New("at most 3 buttons")
+	}
+	return alert(context.Background(), title, body, buttons, true)
 }
 
 // Prompt asks for a line of text. ok is false when the user cancels.

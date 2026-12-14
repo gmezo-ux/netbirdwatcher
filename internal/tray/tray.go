@@ -154,9 +154,34 @@ func (t *Tray) build() {
 	}
 	on(test.AddSubMenuItem("Session expired", "Shows the expiry alert; its Reconnect button runs 'netbird up'"), func() { t.e.TestExpired() })
 	systray.AddSeparator()
-	about := systray.AddMenuItem("NetbirdWatcher "+t.e.Version, "")
-	about.Disable()
+	on(systray.AddMenuItem("About NetbirdWatcher…", "Version "+t.e.Version), t.showAbout)
 	on(systray.AddMenuItem("Quit NetbirdWatcher", ""), func() { t.quit() })
+}
+
+const (
+	projectAuthor = "gmezo-ux"
+	projectURL    = "https://github.com/gmezo-ux/netbirdwatcher"
+)
+
+func aboutText(version string) string {
+	return "Version " + version + "\n\n" +
+		"Reminds you before your NetBird VPN session expires.\n\n" +
+		"Author: " + projectAuthor + "\n" +
+		"Open source, MIT License\n" +
+		projectURL
+}
+
+func (t *Tray) showAbout() {
+	i, err := notify.Info("About NetbirdWatcher", aboutText(t.e.Version), []string{"Open GitHub Page", "OK"})
+	if err != nil {
+		t.errorBanner("Can't show About dialog", err)
+		return
+	}
+	if i == 0 {
+		if err := notify.OpenURL(projectURL); err != nil {
+			t.errorBanner("Could not open the project page", err)
+		}
+	}
 }
 
 func (t *Tray) buildReminders() {

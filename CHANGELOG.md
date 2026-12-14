@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **About NetbirdWatcher…** menu item: version, author, license, and a button to open the
+  project page. It replaces the greyed-out version line.
+
 ## 0.1.3 — 2026-12-14
 
 - Launch at login survives upgrades: `brew upgrade` deletes the LaunchAgent, so the app now

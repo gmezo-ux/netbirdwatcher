@@ -34,18 +34,23 @@ func notifySend(title, body, urgency string) error {
 	return err
 }
 
-func alert(ctx context.Context, title, body string, buttons []string) (int, error) {
-	go playSound()
+func alert(ctx context.Context, title, body string, buttons []string, info bool) (int, error) {
+	icon, single, kOne, kTwo, kThree := "dialog-warning", "--warning", "--sorry", "--warningyesno", "--warningyesnocancel"
+	if info {
+		icon, single, kOne, kTwo, kThree = "dialog-information", "--info", "--msgbox", "--yesno", "--yesnocancel"
+	} else {
+		go playSound()
+	}
 	primary := buttons[len(buttons)-1]
 	switch {
 	case has("zenity"):
-		args := []string{"--question", "--title", title, "--text", body, "--icon-name=dialog-warning", "--no-wrap",
+		args := []string{"--question", "--title", title, "--text", body, "--icon-name=" + icon, "--no-wrap",
 			"--ok-label", primary, "--cancel-label", buttons[0]}
 		if len(buttons) == 3 {
 			args = append(args, "--extra-button", buttons[1])
 		}
 		if len(buttons) == 1 {
-			args = []string{"--warning", "--title", title, "--text", body, "--ok-label", primary}
+			args = []string{single, "--title", title, "--text", body, "--ok-label", primary}
 		}
 		out, code, err := runCtx(ctx, alertTimeout, "zenity", args...)
 		if err != nil {
@@ -62,11 +67,11 @@ func alert(ctx context.Context, title, body string, buttons []string) (int, erro
 		var args []string
 		switch len(buttons) {
 		case 1:
-			args = []string{"--title", title, "--sorry", body}
+			args = []string{"--title", title, kOne, body}
 		case 2:
-			args = []string{"--title", title, "--warningyesno", body, "--yes-label", buttons[1], "--no-label", buttons[0]}
+			args = []string{"--title", title, kTwo, body, "--yes-label", buttons[1], "--no-label", buttons[0]}
 		default:
-			args = []string{"--title", title, "--warningyesnocancel", body, "--yes-label", buttons[2], "--no-label", buttons[1], "--cancel-label", buttons[0]}
+			args = []string{"--title", title, kThree, body, "--yes-label", buttons[2], "--no-label", buttons[1], "--cancel-label", buttons[0]}
 		}
 		_, code, err := runCtx(ctx, alertTimeout, "kdialog", args...)
 		if err != nil {
@@ -83,6 +88,9 @@ func alert(ctx context.Context, title, body string, buttons []string) (int, erro
 		return 0, nil
 	}
 	// No dialog tool: a critical notification stays on screen on most desktops.
+	if info {
+		return -1, notifySend(title, body, "normal")
+	}
 	return -1, notifySend(title, body+"\n(Use the NetbirdWatcher tray menu to act.)", "critical")
 }
 

@@ -2,7 +2,9 @@ package notify
 
 import (
 	"context"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -19,18 +21,32 @@ func banner(title, body string, sound bool) error {
 	return osascript(10*time.Second, script, title, body)
 }
 
-func alert(ctx context.Context, title, body string, buttons []string) (int, error) {
-	go playSound()
+func alert(ctx context.Context, title, body string, buttons []string, info bool) (int, error) {
+	// argv: title, body, icon file ("" = built-in icon), buttons...
+	icon := "with icon caution"
+	if info {
+		icon = "with icon note"
+	} else {
+		go playSound()
+	}
 	script := []string{
 		"on run argv",
-		"set btns to items 3 thru -1 of argv",
+		"set btns to items 4 thru -1 of argv",
 		"activate",
-		"set r to display dialog (item 2 of argv) with title (item 1 of argv) buttons btns default button (last item of btns) with icon caution giving up after 86000",
+		"if item 3 of argv is \"\" then",
+		"set r to display dialog (item 2 of argv) with title (item 1 of argv) buttons btns default button (last item of btns) " + icon + " giving up after 86000",
+		"else",
+		"set r to display dialog (item 2 of argv) with title (item 1 of argv) buttons btns default button (last item of btns) with icon (POSIX file (item 3 of argv)) giving up after 86000",
+		"end if",
 		"if gave up of r then return \"\"",
 		"return button returned of r",
 		"end run",
 	}
-	out, code, err := runOsaCtx(ctx, alertTimeout, script, append([]string{title, body}, buttons...)...)
+	iconFile := ""
+	if info {
+		iconFile = bundleIcon()
+	}
+	out, code, err := runOsaCtx(ctx, alertTimeout, script, append([]string{title, body, iconFile}, buttons...)...)
 	if err != nil || code != 0 {
 		return -1, err
 	}
@@ -82,4 +98,20 @@ func runOsaCtx(ctx context.Context, timeout time.Duration, script []string, args
 	a = append(a, args...)
 	out, code, err := runCtx(ctx, timeout, "osascript", a...)
 	return strings.TrimSpace(out), code, err
+}
+
+// bundleIcon returns the app's .icns when running from NetbirdWatcher.app, else "".
+func bundleIcon() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	if r, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = r
+	}
+	p := filepath.Join(filepath.Dir(exe), "..", "Resources", "NetbirdWatcher.icns")
+	if _, err := os.Stat(p); err != nil {
+		return ""
+	}
+	return filepath.Clean(p)
 }
