@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 — 2026-12-14
 
 - Launch at login survives upgrades: `brew upgrade` deletes the LaunchAgent, so the app now
   restores it on every start unless you turned launch at login off.
