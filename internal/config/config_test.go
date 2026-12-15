@@ -62,3 +62,14 @@ func TestMalformedReturnsDefaultsAndError(t *testing.T) {
 		t.Fatalf("got %+v, %v", c, err)
 	}
 }
+
+func TestMenuBarTimeDefaultsOn(t *testing.T) {
+	c, err := Parse([]byte(`{"session_length":"36h"}`)) // config written before the setting existed
+	if err != nil || !c.MenuBarTime {
+		t.Fatalf("missing key: MenuBarTime=%v err=%v, want true", c.MenuBarTime, err)
+	}
+	c, err = Parse([]byte(`{"menu_bar_time":false}`))
+	if err != nil || c.MenuBarTime {
+		t.Fatalf("explicit false: MenuBarTime=%v err=%v", c.MenuBarTime, err)
+	}
+}

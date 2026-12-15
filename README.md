@@ -128,6 +128,7 @@ Everything is editable from the tray menu. The file lives at:
   "allow_extend": "auto",
   "notify_on_start": true,
   "notify_on_expiry": true,
+  "menu_bar_time": true,
   "poll_interval": "30s",
   "daemon_addr": "",
   "netbird_path": "",
@@ -140,6 +141,7 @@ Everything is editable from the tray menu. The file lives at:
 ```
 
 Durations accept `30s`, `5m`, `1h30m`, `36h`, `7d`. Changes are picked up automatically.
+`menu_bar_time` (macOS) shows the time left next to the menu-bar icon; `false` shows it only in the last hour.
 
 ### Hooks
 

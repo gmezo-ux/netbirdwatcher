@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The status and time-left lines at the top of the menu are drawn in normal text instead of
+  faint grey, so they are easy to read. Clicking one refreshes from NetBird.
+- macOS: the time left shows next to the bird in the menu bar ("29h", "3h 20m", "45m").
+  Turn it off in **Settings → Show time left in menu bar** to see it only in the last hour.
+
 ## 0.1.4 — 2026-12-14
 
 - **About NetbirdWatcher…** menu item: version, author, license, and a button to open the

@@ -55,6 +55,7 @@ type Tray struct {
 	snoozeItems   map[time.Duration]*systray.MenuItem
 	extendMode    map[config.AllowExtend]*systray.MenuItem
 	notifyStart   *systray.MenuItem
+	menuBarTime   *systray.MenuItem
 	loginItem     *systray.MenuItem
 }
 
@@ -90,12 +91,14 @@ func (t *Tray) build() {
 	systray.SetTooltip("NetbirdWatcher")
 	t.setIcon(icons.LevelInactive)
 
-	t.status = systray.AddMenuItem("NetBird: checking…", "")
-	t.status.Disable()
-	t.timeLeft = systray.AddMenuItem("Session: unknown", "")
-	t.timeLeft.Disable()
+	// Info rows stay enabled: disabled items render in faint grey on macOS, which made
+	// the time left hard to read. Clicking one refreshes from NetBird.
+	t.status = systray.AddMenuItem("NetBird: checking…", "Click to refresh")
+	on(t.status, t.e.Poke)
+	t.timeLeft = systray.AddMenuItem("Session: unknown", "Click to refresh")
+	on(t.timeLeft, t.e.Poke)
 	t.estimated = systray.AddMenuItem("Estimated from your session-length setting", "NetBird does not report the deadline for this account")
-	t.estimated.Disable()
+	on(t.estimated, t.e.Poke)
 	t.estimated.Hide()
 	systray.AddSeparator()
 
@@ -304,6 +307,13 @@ func (t *Tray) buildSettings() {
 
 	t.notifyStart = settings.AddSubMenuItemCheckbox("Notify when a session starts", "", false)
 	on(t.notifyStart, func() { t.saveConfig(func(c *config.Config) { c.NotifyOnStart = !c.NotifyOnStart }) })
+	if runtime.GOOS == "darwin" {
+		t.menuBarTime = settings.AddSubMenuItemCheckbox("Show time left in menu bar", "Otherwise only in the last hour", false)
+		on(t.menuBarTime, func() {
+			t.saveConfig(func(c *config.Config) { c.MenuBarTime = !c.MenuBarTime })
+			t.update(t.e.Snapshot())
+		})
+	}
 
 	t.loginItem = settings.AddSubMenuItemCheckbox("Launch at login", "", autostart.Enabled())
 	on(t.loginItem, func() {
@@ -390,6 +400,9 @@ func (t *Tray) refreshSettings() {
 		setChecked(item, m == c.AllowExtend)
 	}
 	setChecked(t.notifyStart, c.NotifyOnStart)
+	if t.menuBarTime != nil {
+		setChecked(t.menuBarTime, c.MenuBarTime)
+	}
 	setChecked(t.loginItem, autostart.Enabled())
 	t.remindersMenu.SetTitle(fmt.Sprintf("Reminders (%d)", len(c.Reminders)))
 }
@@ -410,6 +423,7 @@ func (t *Tray) update(s app.Snapshot) {
 			p = " · " + s.Profile
 		}
 		t.status.SetTitle("NetBird: " + humanStatus(s.Status) + p)
+		t.status.SetTooltip("Click to refresh")
 	}
 
 	tooltip := "NetbirdWatcher"
@@ -424,8 +438,8 @@ func (t *Tray) update(s app.Snapshot) {
 		left := humanLeft(s.Remaining())
 		t.timeLeft.SetTitle(fmt.Sprintf("%s left · ends %s", left, s.ExpiresAt.Local().Format("Mon 15:04")))
 		tooltip += " — " + left + " left"
-		if s.Connected && s.Level != icons.LevelOK && runtime.GOOS == "darwin" {
-			title = " " + left // countdown next to the menu-bar icon in the last hour
+		if s.Connected && runtime.GOOS == "darwin" && (s.Level != icons.LevelOK || t.e.Config().MenuBarTime) {
+			title = " " + compactLeft(s.Remaining()) // countdown next to the menu-bar icon
 		}
 	}
 	if s.SnoozeUntil != nil {
@@ -577,6 +591,19 @@ func humanLeft(d time.Duration) string {
 	switch {
 	case d >= 48*time.Hour:
 		return fmt.Sprintf("%dd %dh", d/(24*time.Hour), d%(24*time.Hour)/time.Hour)
+	case d >= time.Hour:
+		return fmt.Sprintf("%dh %02dm", d/time.Hour, d%time.Hour/time.Minute)
+	case d >= time.Minute:
+		return fmt.Sprintf("%dm", (d+time.Minute-1)/time.Minute)
+	}
+	return fmt.Sprintf("%ds", d/time.Second)
+}
+
+// compactLeft is a short countdown for the menu bar: "29h", "3h 20m", "45m".
+func compactLeft(d time.Duration) string {
+	switch {
+	case d >= 10*time.Hour:
+		return fmt.Sprintf("%dh", d/time.Hour)
 	case d >= time.Hour:
 		return fmt.Sprintf("%dh %02dm", d/time.Hour, d%time.Hour/time.Minute)
 	case d >= time.Minute:

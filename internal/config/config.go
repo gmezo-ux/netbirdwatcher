@@ -125,7 +125,10 @@ type Config struct {
 	AllowExtend    AllowExtend `json:"allow_extend"`
 	NotifyOnStart  bool        `json:"notify_on_start"`
 	NotifyOnExpiry bool        `json:"notify_on_expiry"`
-	PollInterval   Duration    `json:"poll_interval"`
+	// MenuBarTime shows the time left next to the menu-bar icon at all times (macOS);
+	// when false it appears only in the last hour.
+	MenuBarTime  bool     `json:"menu_bar_time"`
+	PollInterval Duration `json:"poll_interval"`
 	// DaemonAddr overrides NetBird's daemon address (unix:///var/run/netbird.sock, npipe://netbird).
 	DaemonAddr string `json:"daemon_addr,omitempty"`
 	// NetbirdPath overrides the netbird CLI location (used for "Reconnect").
@@ -157,6 +160,7 @@ func Default() Config {
 		AllowExtend:    ExtendAuto,
 		NotifyOnStart:  true,
 		NotifyOnExpiry: true,
+		MenuBarTime:    true,
 		PollInterval:   Duration(30 * time.Second),
 	}
 }
