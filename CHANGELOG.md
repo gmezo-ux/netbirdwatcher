@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 — 2026-12-15
 
 - The status and time-left lines at the top of the menu are drawn in normal text instead of
   faint grey, so they are easy to read. Clicking one refreshes from NetBird.
