@@ -1,8 +1,8 @@
 # Published at https://github.com/gmezo-ux/homebrew-tap (Casks/netbirdwatcher.rb).
 # On each release: bump version and set sha256 from the release SHA256SUMS.txt.
 cask "netbirdwatcher" do
-  version "0.1.4"
-  sha256 "5ffb4eabbead02efcdcaf74d8ee45cfffa78940cc72e5043474c7cc825e11b3d"
+  version "0.1.5"
+  sha256 "44088caded5ddbe7afacddc0b61264621b8104aa3a39d3ef48219b941d4692be"
 
   url "https://github.com/gmezo-ux/netbirdwatcher/releases/download/v#{version}/NetbirdWatcher-#{version}.dmg"
   name "NetbirdWatcher"
